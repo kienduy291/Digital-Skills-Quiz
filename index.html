@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+<style>
+:root{color-scheme:light;--navy:#102a43;--blue:#1769aa;--ink:#172b4d;--muted:#62748a;--line:#d9e2ec;--bg:#f3f7fb;--white:#fff;--green:#147d50;--red:#b42318;--gold:#f4b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:linear-gradient(125deg,#102a43,#174f78);color:#fff;padding:30px 20px 48px}
+.header-inner,main,footer{max-width:900px;margin:auto}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#c7e4f8;font-weight:700}
+h1{font-size:clamp(1.65rem,4vw,2.45rem);line-height:1.15;margin:8px 0}
+header p{margin:10px 0 0;color:#e1edf6;max-width:650px}
+main{padding:0 18px 34px;margin-top:-25px}
+.panel{background:var(--white);border:1px solid #e5edf4;border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 32px #16324b12}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.pill{background:#eaf3fb;color:#174f78;border-radius:999px;padding:6px 12px;font-size:.88rem;font-weight:700}
+.score{font-weight:800;color:var(--navy)}
+.progress-wrap{height:10px;background:#e8eef4;border-radius:99px;overflow:hidden;margin:10px 0 24px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#1769aa,#39a2ce);transition:width .25s ease}
+.question-label{font-size:.84rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+h2{font-size:clamp(1.2rem,3vw,1.55rem);line-height:1.35;margin:8px 0 20px}
+.answers{display:grid;gap:11px}
+.answer{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.answer:hover:not(:disabled){border-color:var(--blue);background:#f4f9fd}
+.answer:focus-visible,button:focus-visible{outline:3px solid #f4b942;outline-offset:3px}
+.letter{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:8px;background:#edf3f8;color:#174f78;font-weight:800}
+.answer.correct{border-color:var(--green);background:#effaf4}
+.answer.correct .letter{background:var(--green);color:#fff}
+.answer.wrong{border-color:var(--red);background:#fff3f1}
+.answer.wrong .letter{background:var(--red);color:#fff}
+.answer:disabled{cursor:default;opacity:1}
+.feedback{display:none;margin-top:18px;padding:16px;border-radius:12px;border:1px solid var(--line);background:#f7fafc}
+.feedback.show{display:block}
+.feedback strong{display:block;margin-bottom:5px}
+.feedback.good{border-color:#a8ddc2;background:#effaf4}
+.feedback.bad{border-color:#f0b8b2;background:#fff5f3}
+.actions{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap}
+button.primary,button.secondary{border:0;border-radius:10px;padding:12px 20px;font:700 1rem inherit;cursor:pointer}
+button.primary{background:var(--blue);color:#fff}
+button.primary:hover{background:#0f568e}
+button.primary:disabled{background:#9aafc1;cursor:not-allowed}
+button.secondary{background:#edf2f7;color:var(--navy);border:1px solid var(--line)}
+button.secondary:hover{background:#e2ebf3}
+.hint{color:var(--muted);font-size:.9rem}
+.result{text-align:center;padding:14px 0 4px}
+.result .big{font-size:clamp(2.5rem,9vw,4.5rem);font-weight:850;color:var(--navy);line-height:1.1;margin:14px 0}
+.result p{color:var(--muted);max-width:550px;margin:0 auto 20px}
+.result .primary{margin:6px}
+footer{padding:0 18px 28px;color:var(--muted);font-size:.88rem;text-align:center}
+@media(max-width:560px){header{padding:24px 18px 43px}.actions{align-items:stretch}.actions button{width:100%}.hint{order:3;width:100%}.answer{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<div class="eyebrow">Bài kiểm tra tương tác</div>
+<h1>Digital Skills Quiz</h1>
+<p>Thử thách kỹ năng số: CNTT, AI có trách nhiệm, kiểm chứng nguồn tin và an toàn dữ liệu.</p>
+</div></header>
+<main>
+<section class="panel" aria-label="Bài kiểm tra kỹ năng số">
+<div class="topline">
+<span class="pill" id="questionCount">Câu 1 / 10</span>
+<span class="score" id="score" aria-live="polite">Điểm: 0 / 10</span>
+</div>
+<div class="progress-wrap" role="progressbar" aria-label="Tiến độ bài kiểm tra" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar"><div class="progress" id="progress"></div></div>
+<div id="quizArea">
+<div class="question-label">Câu hỏi</div>
+<h2 id="question" tabindex="-1"></h2>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+<div class="actions">
+<span class="hint" id="hint">Chọn một phương án để trả lời. Mỗi câu chỉ được chọn một lần.</span>
+<button class="primary" id="nextBtn" type="button" disabled>Câu tiếp theo</button>
+</div>
+</div>
+<div class="result" id="result" hidden aria-live="polite">
+<div class="question-label">Hoàn thành thử thách</div>
+<h2>Kết quả của bạn</h2>
+<div class="big" id="finalScore">0/10</div>
+<p id="resultMessage"></p>
+<button class="primary" id="restartBtn" type="button">Chơi lại</button>
+</div>
+</section>
+</main>
+<footer>Ứng dụng minh họa phục vụ học tập.</footer>
+<script>
+"use strict";
+const questions = [
+ {q:"Trong máy tính, CPU có chức năng chính nào?",a:["Lưu trữ tệp lâu dài","Thực hiện và điều phối các phép xử lý","Hiển thị hình ảnh lên màn hình","Kết nối máy tính với mạng Wi-Fi"],c:1,e:"CPU (bộ xử lý trung tâm) thực hiện các lệnh và phép tính, đồng thời điều phối hoạt động xử lý của máy tính."},
+ {q:"Đâu là ví dụ về xác thực đa yếu tố (MFA)?",a:["Dùng cùng một mật khẩu cho hai tài khoản","Đổi mật khẩu mỗi tháng nhưng không dùng yếu tố khác","Nhập mật khẩu và xác nhận bằng ứng dụng trên điện thoại","Lưu mật khẩu trong tệp văn bản trên máy"],c:2,e:"MFA kết hợp từ hai yếu tố xác thực độc lập trở lên, chẳng hạn mật khẩu và xác nhận qua ứng dụng."},
+ {q:"Khi dùng AI tạo sinh để soạn nội dung chuyên môn, cách làm nào phù hợp nhất?",a:["Coi mọi câu trả lời là chính xác","Kiểm tra lại dữ kiện, nguồn dẫn và tự chịu trách nhiệm về nội dung sử dụng","Yêu cầu AI tự xác nhận rằng nó không sai","Đưa toàn bộ tài liệu nội bộ lên công cụ AI công cộng"],c:1,e:"AI có thể tạo thông tin sai hoặc nguồn không tồn tại. Người dùng cần kiểm chứng độc lập và chịu trách nhiệm với nội dung được sử dụng."},
+ {q:"Bạn nhận được email yêu cầu bấm vào đường dẫn để xác minh tài khoản ngay lập tức. Nên làm gì?",a:["Bấm ngay vì email có logo quen thuộc","Trả lời email và cung cấp mật khẩu","Không bấm liên kết; kiểm tra qua website hoặc kênh chính thức đã biết","Chuyển tiếp email cho đồng nghiệp để họ thử"],c:2,e:"Thông điệp thúc giục và đường dẫn bất thường có thể là dấu hiệu lừa đảo. Hãy truy cập dịch vụ bằng địa chỉ chính thức hoặc liên hệ bộ phận hỗ trợ qua kênh tin cậy."},
+ {q:"Đâu là cách kiểm chứng một thông tin gây chú ý trên mạng?",a:["Chia sẻ nếu nhiều người đã đăng","Chỉ đọc tiêu đề bài viết","Đối chiếu với nguồn gốc, thời điểm và ít nhất một nguồn độc lập đáng tin cậy","Tin bài có nhiều lượt thích nhất"],c:2,e:"Cần truy nguyên nguồn, kiểm tra ngày đăng và bối cảnh, sau đó đối chiếu với nguồn độc lập có uy tín."},
+ {q:"Khi sử dụng hình ảnh hoặc văn bản do AI tạo ra, điều nào nên được lưu ý?",a:["Luôn mặc định nội dung không vi phạm quyền của ai","Kiểm tra quyền sử dụng, nguồn dữ liệu và công bố việc dùng AI khi phù hợp","Gỡ bỏ mọi dấu hiệu cho biết nội dung do AI tạo","Dùng hình ảnh khuôn mặt bất kỳ mà không cần cân nhắc"],c:1,e:"Nội dung AI vẫn có thể liên quan đến bản quyền, quyền riêng tư, thiên lệch hoặc yêu cầu minh bạch. Cần xem xét bối cảnh và quy định áp dụng."},
+ {q:"Nguyên tắc nào giúp bảo vệ dữ liệu cá nhân tốt hơn?",a:["Chỉ thu thập và chia sẻ dữ liệu cần thiết cho mục đích rõ ràng","Gửi danh sách khách hàng qua nhóm chat công khai cho tiện","Dùng ngày sinh làm mật khẩu","Công khai số điện thoại để dễ liên hệ"],c:0,e:"Nguyên tắc tối thiểu hóa dữ liệu yêu cầu chỉ thu thập, sử dụng và chia sẻ dữ liệu phù hợp, cần thiết cho mục đích xác định."},
+ {q:"Bạn cần gửi một tệp có thông tin nhạy cảm cho đúng người nhận. Biện pháp nào an toàn hơn?",a:["Gửi vào địa chỉ email vừa được nhắn đến mà không kiểm tra","Đăng tệp lên liên kết công khai","Xác minh người nhận, dùng kênh được phê duyệt và giới hạn quyền truy cập","Đặt tên tệp là “không quan trọng”"],c:2,e:"Hãy xác minh người nhận và sử dụng kênh được tổ chức cho phép; giới hạn quyền xem/tải và bảo vệ tệp theo mức độ nhạy cảm."},
+ {q:"Một trang web có biểu tượng ổ khóa HTTPS. Điều đó có nghĩa gì?",a:["Nội dung trang web chắc chắn đúng","Trang web được cơ quan nhà nước chứng nhận","Kết nối giữa trình duyệt và website được mã hóa; không bảo đảm website đáng tin hay nội dung đúng","Website không thể chứa mã độc"],c:2,e:"HTTPS giúp bảo vệ dữ liệu trên đường truyền và xác thực kết nối với tên miền, nhưng không chứng minh nội dung hay chủ thể website là đáng tin."},
+ {q:"Khi phát hiện thiết bị có dấu hiệu bị nhiễm mã độc, hành động ban đầu nào hợp lý?",a:["Tiếp tục đăng nhập các tài khoản quan trọng","Ngắt kết nối mạng nếu phù hợp, không tự ý xóa dấu vết và báo bộ phận hỗ trợ kỹ thuật","Tải phần mềm không rõ nguồn để quét","Sao chép dữ liệu sang USB bất kỳ"],c:1,e:"Cô lập thiết bị khỏi mạng khi an toàn và báo đầu mối kỹ thuật giúp hạn chế lây lan, đồng thời tránh làm mất dấu vết cần thiết để xử lý sự cố."}
+];
+let current = 0;
+let score = 0;
+let answered = false;
+const $ = id => document.getElementById(id);
+const letters = ["A","B","C","D"];
+function renderQuestion(){
+ const item = questions[current];
+ answered = false;
+ $("questionCount").textContent = `Câu ${current+1} / ${questions.length}`;
+ $("score").textContent = `Điểm: ${score} / ${questions.length}`;
+ $("progress").style.width = `${current/questions.length*100}%`;
+ $("progressBar").setAttribute("aria-valuenow",String(current));
+ $("question").textContent = item.q;
+ $("answers").replaceChildren();
+ $("feedback").className = "feedback";
+ $("feedback").textContent = "";
+ $("nextBtn").disabled = true;
+ $("nextBtn").textContent = current === questions.length-1 ? "Xem kết quả" : "Câu tiếp theo";
+ item.a.forEach((answer,index)=>{
+   const button = document.createElement("button");
+   button.type = "button";
+   button.className = "answer";
+   button.setAttribute("aria-label",`${letters[index]}. ${answer}`);
+   const letter = document.createElement("span");
+   letter.className = "letter";
+   letter.textContent = letters[index];
+   const label = document.createElement("span");
+   label.textContent = answer;
+   button.append(letter,label);
+   button.addEventListener("click",()=>chooseAnswer(index));
+   $("answers").append(button);
+ });
+ $("hint").textContent = "Chọn một phương án để trả lời. Mỗi câu chỉ được chọn một lần.";
+}
+function chooseAnswer(index){
+ if(answered) return;
+ answered = true;
+ const item = questions[current];
+ const correct = index === item.c;
+ if(correct) score++;
+ [...$("answers").children].forEach((button,i)=>{
+   button.disabled = true;
+   if(i === item.c) button.classList.add("correct");
+   if(i === index && !correct) button.classList.add("wrong");
+   if(i === item.c) button.setAttribute("aria-label",`Đáp án đúng: ${letters[i]}. ${item.a[i]}`);
+ });
+ const feedback = $("feedback");
+ feedback.className = `feedback show ${correct ? "good" : "bad"}`;
+ const title = document.createElement("strong");
+ title.textContent = correct ? "Chính xác!" : "Chưa chính xác.";
+ const detail = document.createElement("span");
+ detail.textContent = `${correct ? "Bạn đã chọn đúng. " : `Đáp án đúng là ${letters[item.c]}. `}${item.e}`;
+ feedback.replaceChildren(title,detail);
+ $("score").textContent = `Điểm: ${score} / ${questions.length}`;
+ $("nextBtn").disabled = false;
+ $("hint").textContent = "Đáp án đã được khóa. Đọc phần giải thích rồi tiếp tục.";
+}
+function showResult(){
+ $("quizArea").hidden = true;
+ $("result").hidden = false;
+ $("progress").style.width = "100%";
+ $("progressBar").setAttribute("aria-valuenow","10");
+ $("questionCount").textContent = "Đã hoàn thành";
+ $("score").textContent = `Điểm: ${score} / ${questions.length}`;
+ $("finalScore").textContent = `${score}/${questions.length}`;
+ $("resultMessage").textContent = score === 10 ? "Xuất sắc! Bạn đã trả lời đúng tất cả câu hỏi." : score === 0 ? "Bạn đã hoàn thành bài kiểm tra. Hãy xem lại các chủ đề và thử sức lần nữa." : `Bạn trả lời đúng ${score} trên ${questions.length} câu. Hãy tiếp tục rèn luyện kỹ năng số và thử lại nhé.`;
+ $("restartBtn").focus();
+}
+$("nextBtn").addEventListener("click",()=>{
+ if(!answered) return;
+ if(current < questions.length-1){current++;renderQuestion();$("question").focus();}
+ else showResult();
+});
+$("restartBtn").addEventListener("click",()=>{
+ current=0;score=0;answered=false;
+ $("quizArea").hidden=false;$("result").hidden=true;
+ renderQuestion();$("question").focus();
+});
+renderQuestion();
+</script>
+</body>
+</html>
